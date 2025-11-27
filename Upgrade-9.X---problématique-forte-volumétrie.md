@@ -26,7 +26,7 @@ Avec une telle volumétrie, l’upgrade repose essentiellement sur :
 - Ingestion ralentie ou stoppée temporairement
 - Recovery très lent sur hot/warm/cold tiers
 
----
+
 
 ##  3. Stratégie globale en 3 phases
 
