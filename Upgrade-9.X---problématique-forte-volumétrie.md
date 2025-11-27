@@ -5,7 +5,7 @@
 
 ##  1. Contexte et contraintes
 
-Ce plan couvre un upgrade **in-place** du cluster Elasticsearch **8.19 → 9.2** avec **34 To** de données, **sans cluster parallèle** (pas de Blue/Green), en minimisant les risques de downtime.
+Ce plan couvre un upgrade **in-place** du cluster Elasticsearch **8.19 → 9.2** dans un contexte de forte volumétrie, **sans cluster parallèle** (pas de Blue/Green), en minimisant les risques de downtime.
 
 Avec une telle volumétrie, l’upgrade repose essentiellement sur :
 
@@ -14,9 +14,9 @@ Avec une telle volumétrie, l’upgrade repose essentiellement sur :
 - une **gestion maîtrisée du rebalancing**,
 - une **stabilisation post-upgrade** rigoureuse.
 
----
 
-##  2. Risques majeurs d’un upgrade in-place (34 To)
+
+##  2. Risques majeurs d’un upgrade in-place
 
 - Rebalancing massif (heures/jours)
 - Surutilisation réseau / I/O
@@ -34,7 +34,7 @@ Avec une telle volumétrie, l’upgrade repose essentiellement sur :
 ### ✔ Phase 2 — Rolling upgrade node par node (1 à 2 jours)  
 ### ✔ Phase 3 — Stabilisation complète (3 à 10 jours)
 
----
+
 
 #  PHASE 1 — PRÉPARATION (OBLIGATOIRE)
 
@@ -50,7 +50,7 @@ Exporter en CSV, corriger toutes les incompatibilités 9.x :
 
 **Aucune ligne critique ne doit rester.**
 
----
+
 
 ## 1.2. Normalisation des shards (critique)
 
@@ -66,7 +66,7 @@ Actions possibles :
 - forcemerge  
 - rollover  
 
----
+
 
 ## 1.3. Réduction de la charge avant upgrade
 
@@ -76,12 +76,12 @@ Actions possibles :
 - limiter ingest enrich/geoIP/fingerprint  
 - pause sur pipelines coûteux
 
----
+
 
 ## 1.4. Snapshot full (obligatoire)
 Vérifier checksums + restore test minimal.
 
----
+
 
 ## 1.5. Mises à jour préalables
 - Templates → 100% en “Composable Index Templates”  
@@ -89,7 +89,7 @@ Vérifier checksums + restore test minimal.
 - Pipelines ingest mis à jour  
 - Kibana → préparer artefacts et plugins
 
----
+
 
 #  PHASE 2 — ROLLING UPGRADE NODE PAR NODE
 
@@ -103,7 +103,7 @@ Ordre conseillé :
 5. Warm nodes  
 6. Cold/Frozen nodes  
 
----
+
 
 ## 2.1. Préparation du node avant upgrade
 
@@ -118,19 +118,19 @@ PUT /_cluster/settings
 ### Arrêter ingestion vers ce node :
 Couper outputs Logstash / Beats / OTEL Collector.
 
----
+
 
 ## 2.2. Upgrade du node
 
-1. `systemctl stop elasticsearch`  
-2. Installer paquet ES 9.2 (RPM/DEB/TAR)  
-3. `systemctl start elasticsearch`  
+1. `systemctl stop "id container"`  
+2. Installer container  (ansible)
+
 
 Attendre :
 GET /_cat/health
 > Node = GREEN / cluster = YELLOW tolérable / pas de shards “initializing” prolongés.
 
----
+
 
 ## 2.3. Réactiver réallocation
 PUT /_cluster/settings
@@ -148,7 +148,7 @@ PUT /_cluster/settings
 
 Seulement ensuite → passer au node suivant.
 
----
+
 
 # PHASE 3 — STABILISATION POST-UPGRADE (3 à 10 jours)
 
@@ -167,7 +167,7 @@ Surveiller :
 - erreurs pipelines ingest  
 - performances OTEL (logs/metrics/traces)  
 
----
+
 
 ## 3.3. Réactiver ingestion, ML & pipelines
 
@@ -176,7 +176,7 @@ Surveiller :
 - Tester Watcher / Rules / Alerts  
 - Vérifier dashboards Kibana 1 par 1  
 
----
+
 
 #  GO / NO-GO UPGRADE CHECKLIST
 
@@ -192,7 +192,7 @@ Surveiller :
 
 Si un seul point est KO → **NO-GO**.
 
----
+
 
 #  Durées réalistes
 
@@ -203,15 +203,7 @@ Si un seul point est KO → **NO-GO**.
 | Stabilisation | 3–10 jours |
 
 
----
 
-#  Résumé 
-
-Le passage de **8.19 → 9.2** avec **34 To** et **sans cluster parallèle** repose sur une stratégie **in-place en rolling upgrade**.  
-La préparation représente 80 % du succès : shards, pipelines, ILM, templates, dépréciations.  
-Le rolling upgrade doit être strict, séquentiel et surveillé.  
-La stabilisation est longue à cause du volume et du rebalancing.  
-Cette approche permet une migration **sans downtime** (quelques minutes côté Kibana), tout en limitant les risques opérationnels.
 
 
 
