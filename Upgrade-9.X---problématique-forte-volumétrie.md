@@ -1,4 +1,4 @@
-# Upgrade Elasticsearch 8.19 → 9.2 (34 To)  
+# Upgrade Elasticsearch 8.19 → 9.2/ contexte forte volumétrie 
 ## Stratégie complète sans cluster parallèle (Rolling Upgrade In-Place)
 
 ---
