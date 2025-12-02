@@ -157,6 +157,8 @@ POST _aliases
 }
 ```
 
+GET _cat/indices?v&h=index,pri,rep,store.size,pri.store.size,docs.count&s=pri.store.size:asc
+
 ---
 
 ## 7. Checklist pré-migration
